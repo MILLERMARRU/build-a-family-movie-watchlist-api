@@ -1,19 +1,30 @@
 {
-  "name": "movie-api",
+  "name": "build-a-family-movie-watchlist-api",
   "version": "1.0.0",
-  "description": "Family movie watchlist API",
+  "description": "API de listas de películas familiares con autenticación JWT y permisos por rol",
   "main": "index.js",
-  "scripts": {
-    "start": "node --env-file .env index.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "BSD-3-Clause",
   "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.js",
+    "test": "node --test"
+  },
   "dependencies": {
     "bcryptjs": "3.0.3",
     "jsonwebtoken": "9.0.3",
     "express": "5.2.1",
     "helmet": "8.2.0"
-  }
+  },
+  "keywords": [
+    "node",
+    "express",
+    "jwt",
+    "authentication",
+    "authorization",
+    "freecodecamp"
+  ],
+  "author": "MILLERMARRU",
+  "license": "MIT"
 }
