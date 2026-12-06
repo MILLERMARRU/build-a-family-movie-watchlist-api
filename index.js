@@ -1,20 +1,38 @@
-import express from "express";
-import helmet from "helmet";
+import { ConfigError, loadConfig } from './config/index.js';
+import { buildApp } from './container.js';
 
-import watchlistRoutes from "./routes/watchlist";
+// ══ Punto de entrada ────────────────────────────────────
 
-const PORT = process.env.PORT;
-const app = express();
+function createServerApp() {
+  try {
+    const config = loadConfig();
+    return { port: config.port, app: buildApp({ jwtConfig: config.jwt }) };
+  } catch (error) {
+    // Un error de configuración se explica con su mensaje; el resto, con su traza
+    console.error(error instanceof ConfigError ? `Error de configuración: ${error.message}` : error);
+    process.exit(1);
+  }
+}
 
-app.use(helmet());
-app.use(express.json());
+const { port: PORT, app } = createServerApp();
 
-app.get("/", (req, res) => {
-  res.send("Family Movie Watchlist API");
-});
-
-app.use("/api/watchlist", watchlistRoutes);
-
-app.listen(PORT, () => {
+const server = app.listen(PORT, (error) => {
+  // En Express 5 los errores al abrir el puerto llegan a este callback
+  if (error) {
+    console.error(`No se pudo iniciar el servidor: ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
   console.log(`Server running on port ${PORT}...`);
 });
+
+// ══ Cierre ordenado ─────────────────────────────────────
+// Deja terminar las peticiones en curso antes de salir (Ctrl+C o SIGTERM)
+
+function shutdown(signal) {
+  console.log(`\n${signal} recibido, cerrando el servidor...`);
+  server.close(() => process.exit(0));
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
